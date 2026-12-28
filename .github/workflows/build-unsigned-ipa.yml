@@ -23,7 +23,7 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          brew install dpkg ldid openssl@3
+          brew install dpkg ldid libarchive openssl@3
           git clone --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
           git clone --depth 1 https://github.com/CRKatri/trustcache.git "$RUNNER_TEMP/trustcache"
           make -C "$RUNNER_TEMP/trustcache" OPENSSL=1 \
