@@ -42,6 +42,7 @@ jobs:
 
       - name: Build app
         run: |
+          export BUILD_STANDALONE=0
           make -C BaseBin
           make -C Packages
           xcodebuild \
