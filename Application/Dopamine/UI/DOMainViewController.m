@@ -201,7 +201,6 @@ extern char **environ;
         // A second tap while the jailbreak runs blocks the main thread on the
         // jailbreak mutex until FrontBoard kills the app, and any death while
         // the socket carrier is live panics the kernel. Block repeat taps.
-        self.jailbreakBtn.userInteractionEnabled = NO;
         [actionView hide];
         [self.jailbreakBtn expandButton: self.jailbreakButtonConstraints];
 
