@@ -6,6 +6,10 @@ its own kernel addresses and H12 carrier templates; it must not use the
 iPhone12,3 profile. The app's Terminus device allowlist already includes
 iPhone12,1.
 
+Momentarius selects the A13 protected-TTBR alias route for this exact target.
+The live `cpuTTEP` comes from the selected jailbreak profile; the implementation
+does not copy iPhone12,3's kernel addresses.
+
 The checked-in iPhone12,1 profile is for build `24B156` only. Do not use it on
 `24B119`; the special `24B119` profile alias in the code is limited to
 iPhone12,3.
