@@ -24,8 +24,12 @@
 -(id)initWithCallback:(void (^)(BOOL))callback {
     self = [super init];
     if (self) {
+        DOUIManager *uiManager = [DOUIManager sharedInstance];
+        [uiManager setPackageManager:@"org.coolstar.SileoStore" enabled:YES];
+
         UIStackView *switchStack = [[UIStackView alloc] init];
         switchStack.axis = UILayoutConstraintAxisHorizontal;
+        switchStack.userInteractionEnabled = NO;
         switchStack.translatesAutoresizingMaskIntoConstraints = NO;
 
         [self addSubview:switchStack];
@@ -106,6 +110,14 @@
         
         
         [self updateButtonState];
+
+        __weak typeof(self) weakSelf = self;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            DOPkgManagerPickerView *strongSelf = weakSelf;
+            if (strongSelf.superview && strongSelf.continueAction.enabled) {
+                [strongSelf.continueAction sendActionsForControlEvents:UIControlEventTouchUpInside];
+            }
+        });
         
     }
     return self;
