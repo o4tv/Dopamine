@@ -1,0 +1,62 @@
+name: Build unsigned IPA
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26-large
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          brew install dpkg ldid openssl@3
+          git clone --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone --depth 1 https://github.com/CRKatri/trustcache.git "$RUNNER_TEMP/trustcache"
+          make -C "$RUNNER_TEMP/trustcache" OPENSSL=1 \
+            CFLAGS="-I$(brew --prefix openssl@3)/include" \
+            LDFLAGS="-L$(brew --prefix openssl@3)/lib"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/trustcache" >> "$GITHUB_PATH"
+      - name: Download Procursus bootstraps
+        working-directory: Application/Dopamine/Resources
+        run: ./download_bootstraps.sh
+
+      - name: Build app
+        run: |
+          make -C BaseBin
+          make -C Packages
+          xcodebuild \
+            -project Application/Dopamine.xcodeproj \
+            -scheme Dopamine \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Application/Payload
+          cp -R build/Build/Products/Debug-iphoneos/Dopamine.app Application/Payload/
+          cd Application
+          ditto -c -k --sequesterRsrc --keepParent Payload Dopamine-unsigned.ipa
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-unsigned-ipa
+          path: Application/Dopamine-unsigned.ipa
+          if-no-files-found: error
