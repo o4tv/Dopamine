@@ -267,9 +267,8 @@ extern char **environ;
 {
     // A locked screen suspends the app in the middle of the exploit.
     UIApplication.sharedApplication.idleTimerDisabled = YES;
-    // Block repeat taps here too so no entry point can leave the button
-    // live while the jailbreak thread holds its mutex.
-    self.jailbreakBtn.userInteractionEnabled = NO;
+    // expandButton: disables the original control. Keep this container
+    // interactive because it owns the package picker that releases the mutex.
     DOJailbreaker *jailbreaker = [[DOJailbreaker alloc] init];
 
     [[DOUIManager sharedInstance] startLogCapture];

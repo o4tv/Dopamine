@@ -29,7 +29,6 @@
 
         UIStackView *switchStack = [[UIStackView alloc] init];
         switchStack.axis = UILayoutConstraintAxisHorizontal;
-        switchStack.userInteractionEnabled = NO;
         switchStack.translatesAutoresizingMaskIntoConstraints = NO;
 
         [self addSubview:switchStack];

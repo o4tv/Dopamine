@@ -44,6 +44,8 @@
 
     //We're doing some setup, let's lock the mutex
     [self lockMutex];
+    BOOL needsPackageManagerPicker =
+        [[DOUIManager sharedInstance] enabledPackageManagerKeys].count == 0;
         
     self.didExpand = TRUE;
 
@@ -76,7 +78,7 @@
         [self setupTitle];
     });
 
-    if ([[DOUIManager sharedInstance] enabledPackageManagerKeys].count > 0)
+    if (!needsPackageManagerPicker)
     {
         //we can start, unlock the mutex
         [self unlockMutex];
