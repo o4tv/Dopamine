@@ -1,4 +1,4 @@
-name: Build unsigned IPA
+name: build
 
 on:
   push:
@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   build:
+    name: build
     runs-on: xcode-27
     steps:
       - name: Check out repository and submodules
