@@ -27,7 +27,7 @@ jobs:
           git clone --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
           git clone --depth 1 https://github.com/CRKatri/trustcache.git "$RUNNER_TEMP/trustcache"
           make -C "$RUNNER_TEMP/trustcache" OPENSSL=1 \
-            CFLAGS="-I$(brew --prefix openssl@3)/include/openssl -I$(brew --prefix openssl@3)/include" \
+            CFLAGS="-DOPENSSL -I$(brew --prefix openssl@3)/include/openssl -I$(brew --prefix openssl@3)/include" \
             LDFLAGS="-L$(brew --prefix openssl@3)/lib"
           echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/trustcache" >> "$GITHUB_PATH"
