@@ -1,0 +1,69 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build
+    runs-on: xcode-27
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          brew install dpkg ldid libarchive make openssl@3 pkgconf zstd
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          export THEOS="$RUNNER_TEMP/theos"
+          "$THEOS/bin/update-theos"
+          test -d "$THEOS/vendor/include"
+          test -d "$THEOS/vendor/lib"
+          git clone --depth 1 https://github.com/CRKatri/trustcache.git "$RUNNER_TEMP/trustcache"
+          make -C "$RUNNER_TEMP/trustcache" OPENSSL=1 \
+            CFLAGS="-DOPENSSL -I$(brew --prefix openssl@3)/include/openssl -I$(brew --prefix openssl@3)/include" \
+            LDFLAGS="-L$(brew --prefix openssl@3)/lib"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/trustcache" >> "$GITHUB_PATH"
+      - name: Download Procursus bootstraps
+        working-directory: Application/Dopamine/Resources
+        run: ./download_bootstraps.sh
+
+      - name: Build app
+        run: |
+          export BUILD_STANDALONE=0
+          make -C BaseBin
+          make -C Packages
+          xcodebuild \
+            -project Application/Dopamine.xcodeproj \
+            -scheme Dopamine \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Application/Payload
+          cp -R build/Build/Products/Debug-iphoneos/Dopamine.app Application/Payload/
+          cd Application
+          ditto -c -k --sequesterRsrc --keepParent Payload Dopamine-unsigned.ipa
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-unsigned-ipa
+          path: Application/Dopamine-unsigned.ipa
+          if-no-files-found: error

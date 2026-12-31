@@ -46,6 +46,7 @@
         stackView.axis = UILayoutConstraintAxisHorizontal;
         stackView.alignment = UIStackViewAlignmentCenter;
         stackView.spacing = 7;
+        stackView.userInteractionEnabled = NO;
         stackView.translatesAutoresizingMaskIntoConstraints = NO;
 
         UILabel *label = [[UILabel alloc] init];
